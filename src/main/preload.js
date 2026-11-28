@@ -1,0 +1,36 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const on = (ch) => (fn) => { const h = (_e, d) => fn(d); ipcRenderer.on(ch, h); return () => ipcRenderer.removeListener(ch, h); };
+
+contextBridge.exposeInMainWorld('duck', {
+  state: () => ipcRenderer.invoke('state'),
+  setupStatus: () => ipcRenderer.invoke('setup-status'),
+  setupRun: () => ipcRenderer.invoke('setup-run'),
+  onSetupProgress: on('setup-progress'),
+  startModel: (id, opts) => ipcRenderer.invoke('start-model', id, opts),
+  cancelGpuWait: () => ipcRenderer.invoke('cancel-gpu-wait'),
+  onGpuWait: on('gpu-wait'),
+  stopModel: () => ipcRenderer.invoke('stop-model'),
+  setFolder: (dir) => ipcRenderer.invoke('set-folder', dir),
+  send: (text, images) => ipcRenderer.invoke('send', text, images),
+  saveImage: (dataUrl, name) => ipcRenderer.invoke('save-image', dataUrl, name),
+  notebookRead: () => ipcRenderer.invoke('notebook-read'),
+  securityCheck: () => ipcRenderer.invoke('security-check'),
+  modelScout: () => ipcRenderer.invoke('model-scout'),
+  stop: () => ipcRenderer.invoke('stop'),
+  newChat: () => ipcRenderer.invoke('new-chat'),
+  setProfile: (id) => ipcRenderer.invoke('set-profile', id),
+  answer: (a) => ipcRenderer.invoke('permission-answer', a),
+  settings: (patch) => ipcRenderer.invoke('settings', patch),
+  rebuildKnowledge: () => ipcRenderer.invoke('rebuild-knowledge'),
+  searchKnowledge: (q) => ipcRenderer.invoke('search-knowledge', q),
+  openPath: (p) => ipcRenderer.invoke('open-path', p),
+  imageData: (p) => ipcRenderer.invoke('image-data', p),
+  testsList: () => ipcRenderer.invoke('tests-list'),
+  testsRun: (command) => ipcRenderer.invoke('tests-run', { command }),
+  screenTestsRun: (names, update) => ipcRenderer.invoke('screentests-run', { names, update }),
+  screenTestsSave: (tests) => ipcRenderer.invoke('screentests-save', tests),
+  onEvent: on('agent-event'),
+  onPermission: on('permission'),
+  onServerLog: on('server-log'),
+});

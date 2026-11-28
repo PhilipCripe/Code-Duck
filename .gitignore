@@ -1,0 +1,14 @@
+node_modules/
+dist/
+# private: personal notes, settings and downloads live in %APPDATA%\CodeDuck, never here.
+# These lines also catch copies left by older versions.
+notebook/
+models/
+*.gguf
+knowledge/projects/
+knowledge/projects.json
+knowledge/learned/
+# development notes for this PC (mention private projects and paths)
+CLAUDE.md
+.codeduck/
+.env*

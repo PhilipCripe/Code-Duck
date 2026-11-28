@@ -1,0 +1,52 @@
+{
+  "name": "code-duck",
+  "productName": "Code Duck",
+  "version": "0.1.0",
+  "description": "Local AI coding agent that runs open models on your own graphics card",
+  "main": "src/main/main.js",
+  "author": "Philip Cripe and the Code Duck authors",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "icon": "electron tools/make-icon.js",
+    "ask": "node src/cli.js",
+    "eval": "node src/core/evals.js",
+    "checkup": "node tools/checkup.js",
+    "models": "node -e \"require('./src/core/modelscout').scout().then(r=>{for(const c of r.candidates)console.log(c.id,'|',c.fit,'|',c.repo+'/'+c.file,c.gb+'GB','|',c.licence);if(!r.candidates.length)console.log('nothing new')})\"",
+    "security": "node -e \"const s=require('./src/core/security');s.check(process.argv[1]||process.cwd(),{scope:'all'}).then(r=>console.log(s.report(r,200)))\"",
+    "mcp": "node src/mcp.js",
+    "check-public": "node tools/check-public.js",
+    "dist": "node tools/check-public.js && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "local.codeduck.app",
+    "productName": "Code Duck",
+    "artifactName": "Code Duck ${version}.exe",
+    "directories": { "output": "dist" },
+    "asar": true,
+    "win": {
+      "icon": "assets/codeduck-logo-2.ico",
+      "target": "portable"
+    },
+    "files": [
+      "src/**",
+      "knowledge/**",
+      "agents/**",
+      "assets/duck.svg",
+      "assets/logo.png",
+      "assets/codeduck-logo-2.ico",
+      "assets/icon.ico",
+      "package.json",
+      "!**/*.test.js"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  }
+}

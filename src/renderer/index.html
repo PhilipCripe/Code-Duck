@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Code Duck</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="../../assets/duck.svg" alt="" class="logo"><span>Code Duck</span></div>
+    <button id="folderBtn" class="folder" title="Choose the project folder">📁 <span id="folderName">Choose folder</span></button>
+    <div class="spacer"></div>
+    <select id="profileSel" title="Agent role for this chat"><option value="">General coder</option></select>
+    <div class="model">
+      <span id="dot" class="dot"></span>
+      <select id="modelSel" title="Local model"></select>
+      <button id="modelBtn" class="small">Start</button>
+    </div>
+    <select id="permSel" title="What Code Duck may do without asking">
+      <option value="ask">Ask before edits and commands</option>
+      <option value="edits">Edit files freely, ask for commands</option>
+      <option value="auto">Do everything (risky commands still ask)</option>
+    </select>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="chat" class="on">Chat</button>
+    <button data-tab="tests">Tests</button>
+    <button data-tab="knowledge">Knowledge</button>
+    <button data-tab="model">Model</button>
+    <button data-tab="notebook">Notebook</button>
+  </nav>
+
+  <main>
+    <section id="tab-chat" class="tab on">
+      <div id="log" class="log">
+        <div class="welcome">
+          <img src="../../assets/duck.svg" alt="">
+          <h1>Quack. What are we building?</h1>
+          <p>Code Duck runs on your own graphics card. Pick a project folder, then ask it to read, fix, build or test something.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <div id="gpuNote" class="gpunote" hidden></div>
+      <form id="form" class="composer">
+        <div id="attachList" class="attachlist" hidden></div>
+        <textarea id="input" rows="3" placeholder="Ask Code Duck... (Enter to send, Shift+Enter for a new line, Ctrl+V pastes a picture)"></textarea>
+        <div class="actions">
+          <button type="button" id="newBtn" class="ghost" title="Start a fresh conversation">New chat</button>
+          <button type="button" id="attachBtn" class="ghost" title="Attach a picture (PNG or JPG); you can also paste one">📎 Picture</button>
+          <input type="file" id="attachFile" accept="image/png,image/jpeg" multiple hidden>
+          <span id="stats" class="stats"></span>
+          <button type="button" id="stopBtn" class="ghost" hidden>Stop</button>
+          <button type="submit" id="sendBtn">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-tests" class="tab">
+      <div class="pane">
+        <h2>Security check</h2>
+        <p class="hint">Checks every file in the current folder for leaked secrets, unsafe code and known-vulnerable packages. The same check runs by itself before any push or deploy.</p>
+        <div class="row"><button id="secBtn">Security check</button><span id="secState" class="hint"></span></div>
+        <pre id="secOut" class="out" hidden></pre>
+        <h2>Project tests <small id="testsCwd"></small></h2>
+        <div id="testList" class="list"></div>
+        <pre id="testOut" class="out" hidden></pre>
+        <h2>Screen tests</h2>
+        <p class="hint">Takes pictures of web pages, program windows or the whole screen, compares them with the last approved picture, and can ask the vision model a yes/no question about each one.</p>
+        <div class="row">
+          <button id="stRun">Run screen tests</button>
+          <button id="stUpdate" class="ghost">Approve current pictures as baseline</button>
+          <button id="stEditBtn" class="ghost">Edit list</button>
+        </div>
+        <div id="stEdit" hidden>
+          <textarea id="stJson" rows="12" spellcheck="false"></textarea>
+          <div class="row"><button id="stSave">Save list</button><span id="stFile" class="hint"></span></div>
+        </div>
+        <div id="stResults" class="cards"></div>
+      </div>
+    </section>
+
+    <section id="tab-knowledge" class="tab">
+      <div class="pane">
+        <h2>What Code Duck knows</h2>
+        <p class="hint">Guides for your tech stack plus notes on your projects. Project CLAUDE.md files are read live, so edits there show up after "Reload". Code Duck searches these automatically for every request.</p>
+        <div id="kSources" class="list"></div>
+        <div class="row"><button id="kRebuild" class="ghost">Reload knowledge</button></div>
+        <div class="row"><input id="kQuery" placeholder="Try it: e.g. turbopack template literal, mariadb upsert, unreal uproperty"><button id="kSearch">Search</button></div>
+        <div id="kResults"></div>
+      </div>
+    </section>
+
+    <section id="tab-model" class="tab">
+      <div class="pane">
+        <h2>Local models</h2>
+        <div id="models" class="list"></div>
+        <p class="hint" id="modelProblems"></p>
+        <h2>Newer models</h2>
+        <p class="hint">Looks on Hugging Face for newer models from approved makers that fit this graphics card. Nothing is downloaded here: to install one, ask in the chat, and Code Duck asks your permission first (size and licence shown).</p>
+        <div class="row"><button id="scoutBtn">Check for newer models</button><span id="scoutState" class="hint"></span></div>
+        <div id="scoutList" class="list"></div>
+        <h2>Model server log</h2>
+        <pre id="serverLog" class="out small"></pre>
+      </div>
+    </section>
+    <section id="tab-notebook" class="tab">
+      <div class="pane">
+        <h2>Private notebook <small id="nbDir"></small></h2>
+        <p class="hint">Code Duck's own notes. They stay on this PC only: never committed, pushed or deployed.</p>
+        <div class="row">
+          <button data-nb="notes" class="nbsel small on">Notes</button>
+          <button data-nb="project" class="nbsel small ghost">This project</button>
+          <button data-nb="models" class="nbsel small ghost">Model checks</button>
+          <span class="spacer"></span>
+          <button id="nbReload" class="small ghost">Reload</button>
+          <button id="nbOpen" class="small ghost">Open file</button>
+        </div>
+        <div id="nbFile" class="hint"></div>
+        <div id="nbText" class="text nbtext"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="perm" class="modal" hidden>
+    <div class="box">
+      <h3 id="permTitle">Allow?</h3>
+      <div id="permBody"></div>
+      <div class="row end">
+        <button id="permNo" class="ghost">No</button>
+        <button id="permAlways" class="ghost">Yes, and don't ask again for this kind</button>
+        <button id="permYes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="setup" class="modal" hidden>
+    <div class="box">
+      <h3>Welcome to Code Duck</h3>
+      <p>Code Duck runs an AI model on your own computer. Two things are missing; it can download them now:</p>
+      <ul id="setupList"></ul>
+      <p class="hint">Downloads go to your user folder (%APPDATA%\CodeDuck) and continue where they stopped if interrupted. Nothing is downloaded until you click the button.</p>
+      <pre id="setupLog" class="out small" hidden></pre>
+      <div class="row end">
+        <button id="setupLater" class="ghost">Not now</button>
+        <button id="setupGo">Download and set up</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="setup.js"></script>
+</body>
+</html>

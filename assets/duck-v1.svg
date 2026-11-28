@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Code Duck: a simple yellow duckling -->
+  <ellipse cx="128" cy="232" rx="78" ry="10" fill="#000" opacity="0.18"/>
+  <!-- body -->
+  <path d="M40 160c0-40 34-62 78-62 22 0 34 6 46 6 24 0 40-14 52-6 8 6 2 22-8 32 10 12 14 24 14 38 0 40-40 62-92 62s-90-22-90-70z" fill="#FFC93C"/>
+  <!-- wing -->
+  <path d="M78 160c12-16 44-18 64-4-6 24-40 34-64 4z" fill="#F5A623"/>
+  <!-- head -->
+  <circle cx="150" cy="84" r="54" fill="#FFD84D"/>
+  <!-- tuft -->
+  <path d="M142 32c-4-12 4-22 14-22-4 6-2 12 4 16 4-8 14-10 20-6-8 2-12 8-12 14z" fill="#FFC93C"/>
+  <!-- beak -->
+  <path d="M194 86c18-4 38 0 46 8-8 12-30 16-48 10z" fill="#FF8A1F"/>
+  <path d="M194 98c14 4 30 4 42-2-8 10-26 14-42 8z" fill="#E66F00"/>
+  <!-- eye -->
+  <circle cx="164" cy="72" r="9" fill="#1E1E24"/>
+  <circle cx="167" cy="69" r="3" fill="#fff"/>
+  <!-- cheek -->
+  <circle cx="148" cy="98" r="9" fill="#FF9F6B" opacity="0.55"/>
+</svg>
